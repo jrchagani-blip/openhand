@@ -177,7 +177,7 @@ the nearest-finger / count-on-touch logic, and Jamil approved it.
 ## Changes made by the team
 
 (Add entries here: date, who, file/function, what changed and why. Example:
-"2026-10-06, Kaiden, `js/exercises.js` FIST_CLOSED 25 → 30 because a loose
+"2026-10-06, teammate, `js/exercises.js` FIST_CLOSED 25 → 30 because a loose
 fist never reached 25 %.")
 
 ## Open questions for the team to decide

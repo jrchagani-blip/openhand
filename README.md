@@ -1,7 +1,7 @@
 # HandRehab
 
 A browser-based hand rehabilitation coach built for the 2026 Congressional App
-Challenge (TX-22) by Jamil Chagani and Kaiden, Elkins High School.
+Challenge.
 
 Point a webcam at your hand and HandRehab tracks all five fingers, calibrates
 to your own range of motion, guides you through four rehab exercises with a rep
