@@ -1,0 +1,13 @@
+# macOS / editor junk
+.DS_Store
+Thumbs.db
+*.log
+
+# Claude preview config (local tooling only)
+.claude/
+
+# Private working files: planning notes, research, draft answers and scripts.
+# The public repo holds the app itself. Remove a line here if you decide to publish it.
+notes/
+submission/
+CLAUDE.md

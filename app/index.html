@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HandRehab – Hand Rehabilitation Coach</title>
+  <meta name="description" content="Webcam-based hand rehabilitation coach. Tracks your fingers, measures range of motion, and counts exercise reps.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">Hand<span>Rehab</span></div>
+  <nav class="nav">
+    <button class="nav-btn is-active" data-view="live">Live</button>
+    <button class="nav-btn" data-view="calibrate">Calibrate</button>
+    <button class="nav-btn" data-view="exercise">Exercise</button>
+    <button class="nav-btn" data-view="progress">Progress</button>
+    <button class="nav-btn" data-view="settings">Settings</button>
+  </nav>
+</header>
+
+<main>
+
+  <!-- Camera stage: shared by Live, Calibrate and Exercise -->
+  <section id="stage" class="stage">
+    <div class="camera-box">
+      <video id="video" playsinline muted autoplay></video>
+      <canvas id="overlay"></canvas>
+      <div id="status" class="status is-visible">Starting camera…</div>
+      <div id="fps" class="fps">– fps</div>
+    </div>
+
+    <div class="hand-box">
+      <canvas id="virtualHand" class="virtual-hand"></canvas>
+      <div class="bars">
+        <div class="bar bar-thumb">
+          <div class="bar-value" id="bar-value-thumb">–</div>
+          <div class="bar-track"><div class="bar-fill" id="bar-fill-thumb"></div></div>
+          <div class="bar-label">Thumb</div>
+        </div>
+        <div class="bar bar-index">
+          <div class="bar-value" id="bar-value-index">–</div>
+          <div class="bar-track"><div class="bar-fill" id="bar-fill-index"></div></div>
+          <div class="bar-label">Index</div>
+        </div>
+        <div class="bar bar-middle">
+          <div class="bar-value" id="bar-value-middle">–</div>
+          <div class="bar-track"><div class="bar-fill" id="bar-fill-middle"></div></div>
+          <div class="bar-label">Middle</div>
+        </div>
+        <div class="bar bar-ring">
+          <div class="bar-value" id="bar-value-ring">–</div>
+          <div class="bar-track"><div class="bar-fill" id="bar-fill-ring"></div></div>
+          <div class="bar-label">Ring</div>
+        </div>
+        <div class="bar bar-pinky">
+          <div class="bar-value" id="bar-value-pinky">–</div>
+          <div class="bar-track"><div class="bar-fill" id="bar-fill-pinky"></div></div>
+          <div class="bar-label">Pinky</div>
+        </div>
+      </div>
+      <div class="bars-caption">% open (0 = your fist, 100 = your open hand)</div>
+    </div>
+  </section>
+
+  <!-- LIVE -->
+  <section id="view-live" class="view panel">
+    <h2>Live angles</h2>
+    <p id="live-calib-note" class="muted"></p>
+    <table class="data-table">
+      <thead>
+        <tr><th>Finger</th><th>Raw angle</th><th>Smoothed</th><th>Open</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Thumb</td><td id="angle-raw-thumb">–</td><td id="angle-smooth-thumb">–</td><td id="angle-pct-thumb">–</td></tr>
+        <tr><td>Index</td><td id="angle-raw-index">–</td><td id="angle-smooth-index">–</td><td id="angle-pct-index">–</td></tr>
+        <tr><td>Middle</td><td id="angle-raw-middle">–</td><td id="angle-smooth-middle">–</td><td id="angle-pct-middle">–</td></tr>
+        <tr><td>Ring</td><td id="angle-raw-ring">–</td><td id="angle-smooth-ring">–</td><td id="angle-pct-ring">–</td></tr>
+        <tr><td>Pinky</td><td id="angle-raw-pinky">–</td><td id="angle-smooth-pinky">–</td><td id="angle-pct-pinky">–</td></tr>
+        <tr><td>Finger spread</td><td colspan="3" id="live-spread">–</td></tr>
+      </tbody>
+    </table>
+    <p class="muted">Angle is measured at each finger's middle joint: 180° is straight, smaller is more bent.</p>
+  </section>
+
+  <!-- CALIBRATE -->
+  <section id="view-calibrate" class="view panel hidden">
+    <h2>Calibrate</h2>
+    <p>Three quick poses, two seconds each: <strong>open hand, fingers spread</strong>; <strong>open hand, fingers together</strong>; <strong>tight fist</strong>. That gives us <em>your</em> range so the bars and exercises fit your hand. Keep your whole hand in view, palm facing the camera.</p>
+    <div class="calib-box">
+      <div id="calib-phase" class="calib-phase">Press Start when you're ready.</div>
+      <div id="calib-countdown" class="calib-countdown"></div>
+      <div class="row row-center">
+        <button id="calib-start" class="btn btn-primary">Start calibration</button>
+        <button id="calib-retry" class="btn hidden">Retry</button>
+      </div>
+      <p id="calib-result" class="muted small"></p>
+    </div>
+  </section>
+
+  <!-- EXERCISE -->
+  <section id="view-exercise" class="view panel hidden">
+    <div id="exercise-picker">
+      <h2>Choose an exercise</h2>
+      <div id="exercise-list" class="ex-list"></div>
+      <p id="exercise-instruction" class="muted"></p>
+      <div class="row">
+        <label for="exercise-reps">Target reps</label>
+        <input id="exercise-reps" type="number" min="1" max="100" value="10">
+        <button id="exercise-start" class="btn btn-primary">Start</button>
+      </div>
+    </div>
+
+    <div id="exercise-run" class="hidden">
+      <h2 id="ex-name">Exercise</h2>
+      <p id="ex-instruction" class="muted"></p>
+      <div class="rep-display">
+        <div class="rep-count"><span id="ex-reps">0</span><span class="rep-sep">/</span><span id="ex-target">10</span></div>
+        <div class="rep-label">reps</div>
+      </div>
+      <div id="ex-hint" class="ex-hint">Show your hand to the camera</div>
+      <div id="ex-detail" class="ex-detail"></div>
+      <div class="metric-track"><div id="ex-metric-fill" class="metric-fill"></div></div>
+      <button id="ex-finish" class="btn">Finish early</button>
+    </div>
+
+    <div id="exercise-summary" class="hidden">
+      <h2>Done: <span id="sum-name"></span></h2>
+      <div class="summary-grid">
+        <div class="stat"><div class="stat-value" id="sum-score">0</div><div class="stat-label">score / 100</div></div>
+        <div class="stat"><div class="stat-value" id="sum-reps">0 / 0</div><div class="stat-label">reps</div></div>
+      </div>
+      <h3 id="sum-range-title">Range of motion</h3>
+      <table class="data-table small-table">
+        <thead><tr><th>Measure</th><th>Range</th></tr></thead>
+        <tbody id="sum-rom"></tbody>
+      </table>
+      <p id="sum-note" class="muted"></p>
+      <div class="row">
+        <button id="sum-again" class="btn btn-primary">Another exercise</button>
+        <button id="sum-progress" class="btn">View progress</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROGRESS -->
+  <section id="view-progress" class="view panel hidden">
+    <h2>Progress</h2>
+    <div class="row">
+      <label for="progress-filter">Exercise</label>
+      <select id="progress-filter"><option value="all">All exercises</option></select>
+      <button id="progress-export" class="btn">Export CSV</button>
+    </div>
+    <canvas id="progress-chart" class="chart"></canvas>
+    <p id="progress-caption" class="muted small"></p>
+    <p id="progress-empty" class="muted hidden">No sessions yet. Finish an exercise and it will show up here.</p>
+    <table class="data-table">
+      <thead><tr><th>When</th><th>Exercise</th><th>Reps</th><th>Score</th><th>Range of motion (%)</th></tr></thead>
+      <tbody id="progress-table"></tbody>
+    </table>
+  </section>
+
+  <!-- SETTINGS -->
+  <section id="view-settings" class="view panel hidden">
+    <h2>Settings</h2>
+
+    <h3>Display</h3>
+    <label class="check"><input type="checkbox" id="set-fps"> Show FPS counter</label>
+    <p id="tracker-info" class="muted small"></p>
+
+    <h3>Servo hand (optional)</h3>
+    <label class="check"><input type="checkbox" id="set-servo"> Send angles to servo hand over USB (Web Serial)</label>
+    <div id="servo-controls" class="hidden">
+      <p class="muted small">Sends five comma-separated servo angles per line, 20 times a second, at 115200 baud. Works in Chrome and Edge on a computer.</p>
+      <label class="check"><input type="checkbox" id="set-servo-invert"> Invert angles (fist = 0°)</label>
+      <div class="row">
+        <button id="servo-connect" class="btn btn-primary">Connect</button>
+        <button id="servo-disconnect" class="btn">Disconnect</button>
+        <span id="servo-status" class="muted small"></span>
+      </div>
+    </div>
+
+    <h3>Data</h3>
+    <p id="settings-calib-info" class="muted small"></p>
+    <div class="row">
+      <button id="set-clear-calib" class="btn">Clear calibration</button>
+      <button id="set-clear-history" class="btn">Clear session history</button>
+    </div>
+    <p class="muted small">Everything is stored only in this browser (localStorage). Nothing is uploaded.</p>
+  </section>
+
+</main>
+
+<footer class="footer">
+  Hand tracking by <a href="https://ai.google.dev/edge/mediapipe/solutions/vision/hand_landmarker" target="_blank" rel="noopener">MediaPipe Hand Landmarker</a>. Not medical advice.
+</footer>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
