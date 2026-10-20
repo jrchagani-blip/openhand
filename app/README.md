@@ -1,7 +1,7 @@
-# HandRehab
+# Openhand
 
 A browser-based hand rehabilitation coach. Point a webcam at your hand and
-HandRehab tracks all five fingers, measures how far each one bends, guides you
+Openhand tracks all five fingers, measures how far each one bends, guides you
 through four rehab exercises, counts your reps, and charts your range of motion
 over time. Everything runs in the browser: no app store, no account, no server.
 
@@ -11,7 +11,7 @@ Built for the Congressional App Challenge.
 
 People rebuilding hand movement after an injury, surgery, a stroke, or with
 arthritis, who have been given hand exercises to do at home but have no way to
-see whether they are improving. HandRehab turns "open and close your hand ten
+see whether they are improving. Openhand turns "open and close your hand ten
 times" into something you can see, count and track.
 
 It is a practice aid, not a medical device. Use it alongside, not instead of,

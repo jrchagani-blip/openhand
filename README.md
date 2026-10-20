@@ -1,14 +1,14 @@
-# HandRehab
+# Openhand
 
 A browser-based hand rehabilitation coach built for the 2026 Congressional App
 Challenge.
 
-Point a webcam at your hand and HandRehab tracks all five fingers, calibrates
+Point a webcam at your hand and Openhand tracks all five fingers, calibrates
 to your own range of motion, guides you through four rehab exercises with a rep
 counter, and charts your progress over time. Plain HTML, CSS and JavaScript on
 top of MediaPipe Hand Landmarker. No install, no account, no server.
 
-**Live app:** https://jrchagani-blip.github.io/handrehab/app/
+**Live app:** https://jrchagani-blip.github.io/openhand/app/
 
 **Code and full write-up:** see the [`app/`](app/) folder. Its
 [README](app/README.md) explains what the app does, who it's for, how the

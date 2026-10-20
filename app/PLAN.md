@@ -1,4 +1,4 @@
-# HandRehab Build Plan
+# Openhand Build Plan
 
 Browser-based hand rehabilitation coach. Plain HTML/CSS/JS (ES modules), no build
 step, no framework, no backend. Runs from `index.html` on GitHub Pages.

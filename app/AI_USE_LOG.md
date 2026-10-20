@@ -193,4 +193,14 @@ fist never reached 25 %.")
   worth an evening?
 - Servo mapping: does your servo hand want fist = 180° or fist = 0°? Use the
   "Invert" checkbox and note which you picked.
-- Do you want the app name to stay "HandRehab"?
+- App name: renamed to Openhand on 2026-10-20 (was HandRehab). Storage keys and the `window.handrehab` debug handle were left alone so saved calibrations and sessions survive.
+
+## 2026-10-20: rename to Openhand
+
+Claude Code renamed the app from HandRehab to Openhand in `index.html`
+(title and header), `styles.css` (header comment), the root `README.md`,
+`README.md`, `PLAN.md` and this file. No JavaScript changed: localStorage
+keys (`handrehab.calibration`, `handrehab.sessions`, `handrehab.settings`),
+the CSV filename and the `window.handrehab` debug handle keep their old names
+so existing test data survives. Tested by searching the tree for the old name
+and by loading the page to check the header.
